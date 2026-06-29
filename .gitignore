@@ -1,0 +1,23 @@
+.DS_Store
+**/.DS_Store
+
+# Build outputs
+*.app/
+*.dSYM/
+work/native-pet/module-cache/
+work/native-pet/CurryPepperDesktopPet/
+work/native-pet/CurryPepperDesktopPet-v*.app/
+outputs/CurryPepperDesktopPet/
+
+# Historical packaged builds. Keep the latest public demo build tracked.
+outputs/*.zip
+!outputs/CurryPepperDesktopPet-v044.zip
+
+# Generated document variants kept locally.
+outputs/*.docx
+outputs/cat-desktop-pet-prd.md
+outputs/cat-desktop-pet-v0.3.1-prd.md
+
+# Temporary files
+tmp/
+*.log

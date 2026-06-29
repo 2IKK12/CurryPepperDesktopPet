@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>猫咪桌面宠物原型</title>
+    <script>
+      if (new URLSearchParams(location.search).get("mode") === "desktop") {
+        document.documentElement.classList.add("desktop-mode");
+      }
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="desktop" id="desktop" aria-label="猫咪桌面宠物原型">
+      <header class="topbar">
+        <div class="brand">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <h1>猫咪桌宠</h1>
+            <p id="moodLine">正在醒来...</p>
+          </div>
+        </div>
+
+        <nav class="toolbar" aria-label="快捷操作">
+          <button class="icon-button" id="switchCat" type="button" title="切换猫咪" aria-label="切换猫咪">
+            <span aria-hidden="true">↔</span>
+          </button>
+          <button class="icon-button" id="feedCat" type="button" title="喂食" aria-label="喂食">
+            <span aria-hidden="true">◒</span>
+          </button>
+          <button class="icon-button" id="duoCat" type="button" title="双猫模式" aria-label="双猫模式">
+            <span aria-hidden="true">♡</span>
+          </button>
+          <button class="icon-button" id="accessoryCat" type="button" title="配饰衣柜" aria-label="配饰衣柜">
+            <span aria-hidden="true">✦</span>
+          </button>
+          <button class="icon-button" id="pomodoroCat" type="button" title="番茄钟" aria-label="番茄钟">
+            <span aria-hidden="true">◷</span>
+          </button>
+          <button class="icon-button" id="toggleSound" type="button" title="静音" aria-label="静音">
+            <span aria-hidden="true">♪</span>
+          </button>
+        </nav>
+      </header>
+
+      <section class="side-panel" aria-label="猫咪状态和设置">
+        <div class="section-block">
+          <h2>当前猫咪</h2>
+          <div class="cat-tabs" role="tablist" aria-label="猫咪选择">
+            <button class="cat-tab active" id="ragdollTab" type="button" data-cat="ragdoll" role="tab" aria-selected="true">咖喱</button>
+            <button class="cat-tab" id="maineTab" type="button" data-cat="maine" role="tab" aria-selected="false">胡椒</button>
+          </div>
+        </div>
+
+        <div class="section-block compact-stats">
+          <h2>状态</h2>
+          <label>
+            心情
+            <progress id="moodMeter" value="68" max="100"></progress>
+          </label>
+          <label>
+            精力
+            <progress id="energyMeter" value="72" max="100"></progress>
+          </label>
+          <label>
+            饥饿
+            <progress id="hungerMeter" value="32" max="100"></progress>
+          </label>
+        </div>
+
+        <div class="section-block">
+          <h2>提醒</h2>
+          <label class="check-line">
+            <input id="waterReminder" type="checkbox" checked />
+            喝水
+          </label>
+          <label class="check-line">
+            <input id="standReminder" type="checkbox" checked />
+            站起来
+          </label>
+          <label class="check-line">
+            <input id="eyeReminder" type="checkbox" checked />
+            休息眼睛
+          </label>
+          <label class="range-line">
+            行为频率
+            <input id="activityRange" type="range" min="1" max="3" step="1" value="2" />
+          </label>
+        </div>
+
+        <div class="section-block">
+          <h2>动作预览</h2>
+          <div class="toolbar action-preview" aria-label="动作预览">
+            <button class="icon-button" id="previewYawn" type="button" title="打哈欠" aria-label="打哈欠">
+              <span aria-hidden="true">🥱</span>
+            </button>
+            <button class="icon-button" id="previewWash" type="button" title="洗脸" aria-label="洗脸">
+              <span aria-hidden="true">🫧</span>
+            </button>
+            <button class="icon-button" id="previewLick" type="button" title="吐舌舔毛" aria-label="吐舌舔毛">
+              <span aria-hidden="true">👅</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+      <div class="time-card" id="timeCard" aria-live="polite"></div>
+      <div class="desktop-shadow" aria-hidden="true"></div>
+      <div class="food" id="food" aria-hidden="true"></div>
+      <div class="water-prop" id="waterProp" aria-hidden="true"></div>
+
+      <section class="pet" id="pet" aria-label="可互动猫咪" role="button" tabindex="0">
+        <div class="bubble" id="bubble"></div>
+        <div class="sparkle" id="sparkle" aria-hidden="true"></div>
+        <div class="accessory-layer" id="accessoryLayer" aria-hidden="true"></div>
+        <div class="cat-art" id="catArt" aria-hidden="true"></div>
+      </section>
+
+      <section class="pet partner-pet" id="partnerPet" aria-label="可互动猫咪胡椒" role="button" tabindex="0">
+        <div class="bubble partner-bubble" id="partnerBubble"></div>
+        <div class="sparkle" id="partnerSparkle" aria-hidden="true"></div>
+        <div class="cat-art" id="partnerCatArt" aria-hidden="true"></div>
+      </section>
+
+      <section class="desktop-popover stats-popover" id="statsPanel" aria-label="今日统计">
+        <button class="panel-close" type="button" data-close-panel title="关闭" aria-label="关闭统计">×</button>
+        <h2>今日统计</h2>
+        <div class="stat-grid">
+          <span>喝水</span><strong id="waterCount">0</strong>
+          <span>站立</span><strong id="standCount">0</strong>
+          <span>护眼</span><strong id="eyeCount">0</strong>
+          <span>鼠标</span><strong id="mouseCount">0</strong>
+          <span>专注时长</span><strong id="focusTime">0分</strong>
+          <span>互动</span><strong id="interactionCount">0</strong>
+          <span>摸摸</span><strong id="petCount">0</strong>
+          <span>贴贴</span><strong id="cuddleCount">0</strong>
+        </div>
+      </section>
+
+      <section class="desktop-popover accessory-popover" id="accessoryPanel" aria-label="配饰衣柜">
+        <button class="panel-close" type="button" data-close-panel title="关闭" aria-label="关闭配饰衣柜">×</button>
+        <h2>配饰衣柜</h2>
+        <p id="accessoryStatus">今日专注满 1 小时，解锁下一个新配饰。</p>
+        <div class="accessory-actions">
+          <button type="button" id="clearAccessory" title="取下配饰">取下配饰</button>
+        </div>
+        <div class="accessory-grid" id="accessoryList" aria-label="配饰列表"></div>
+      </section>
+
+      <section class="desktop-popover pomodoro-popover" id="pomodoroPanel" aria-label="番茄钟">
+        <button class="panel-close" type="button" data-close-panel title="关闭" aria-label="关闭番茄钟">×</button>
+        <h2>番茄钟</h2>
+        <div class="pomodoro-timer" id="pomodoroTime">25:00</div>
+        <p id="pomodoroStatus">完成番茄钟后计入今日专注时长。</p>
+        <label class="pomodoro-setting">
+          时长
+          <input id="pomodoroMinutes" type="number" min="5" max="120" step="5" value="25" />
+          分钟
+        </label>
+        <div class="pomodoro-actions">
+          <button type="button" id="startPomodoro">开始</button>
+          <button type="button" id="pausePomodoro">暂停</button>
+          <button type="button" id="resetPomodoro">重置</button>
+        </div>
+      </section>
+
+      <section class="desktop-popover todo-popover" id="todoPanel" aria-label="待办便签">
+        <button class="panel-close" type="button" data-close-panel title="关闭" aria-label="关闭便签">×</button>
+        <h2>待办便签</h2>
+        <form class="todo-form" id="todoForm">
+          <input id="todoInput" type="text" maxlength="48" placeholder="写一件小事" aria-label="新增待办" />
+          <button type="submit" title="新增" aria-label="新增待办">＋</button>
+        </form>
+        <div class="todo-list" id="todoList"></div>
+      </section>
+
+      <section class="desktop-popover cat-data" id="catDataPanel" aria-label="猫咪数据">
+        <button class="panel-close" type="button" data-close-panel title="关闭" aria-label="关闭猫咪数据">×</button>
+        <h2 id="catDataTitle">猫咪数据</h2>
+        <label><span>心情</span><strong id="moodValue">😸 开心</strong><i style="--value: 68%"></i></label>
+        <label><span>精力</span><strong id="energyValue">⚡ 有精神</strong><i style="--value: 72%"></i></label>
+        <label><span>饥饿</span><strong id="hungerValue">🍗 已吃饱</strong><i style="--value: 32%"></i></label>
+        <label class="bond-line"><span>咖喱</span><strong id="bondCurryValue">💕 熟悉</strong><i style="--value: 42%"></i></label>
+        <label class="bond-line"><span>胡椒</span><strong id="bondPepperValue">💕 熟悉</strong><i style="--value: 42%"></i></label>
+        <label class="bond-line bond-duo-row" hidden><span>双猫</span><strong id="bondDuoValue">💕 熟悉</strong><i style="--value: 42%"></i></label>
+      </section>
+
+      <section class="desktop-popover feature-popover" id="featurePanel" aria-label="功能说明">
+        <h2>快捷功能</h2>
+        <div class="feature-grid">
+          <span>咖</span><em>切换咖喱</em>
+          <span>椒</span><em>切换胡椒</em>
+          <span>🥫</span><em>喂食</em>
+          <span>💕</span><em>双猫模式</em>
+          <span>🎀</span><em>配饰衣柜</em>
+          <span>🍅</span><em>番茄钟</em>
+          <span>🌙</span><em>专注/自由</em>
+          <span>🕰</span><em>报时</em>
+          <span>📊</span><em>统计</em>
+          <span>📝</span><em>便签</em>
+          <span>🌈</span><em>数据栏</em>
+          <span>⏻</span><em>退出</em>
+        </div>
+      </section>
+
+      <nav class="desktop-actions collapsed" id="desktopActions" aria-label="桌面快捷操作">
+        <button class="tool-toggle" type="button" data-action="tools" title="展开/收起工具条" aria-label="展开或收起工具条">🐾</button>
+        <button type="button" data-action="curry" title="咖喱" aria-label="切换到咖喱">咖</button>
+        <button type="button" data-action="pepper" title="胡椒" aria-label="切换到胡椒">椒</button>
+        <button type="button" data-action="feed" title="喂食" aria-label="喂食">🥫</button>
+        <button type="button" data-action="accessory" title="配饰衣柜" aria-label="配饰衣柜">🎀</button>
+        <button type="button" data-action="pomodoro" title="番茄钟" aria-label="番茄钟">🍅</button>
+        <button type="button" data-action="mode" title="自由/专注模式" aria-label="切换自由或专注模式">🌙</button>
+        <button type="button" data-action="time" title="报时" aria-label="报时">🕰</button>
+        <button type="button" data-action="stats" title="统计" aria-label="查看统计">📊</button>
+        <button type="button" data-action="todo" title="便签" aria-label="待办便签">📝</button>
+        <button type="button" data-action="data" title="猫咪数据" aria-label="猫咪数据">🌈</button>
+        <button type="button" data-action="quit" title="退出软件" aria-label="退出软件">⏻</button>
+      </nav>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
